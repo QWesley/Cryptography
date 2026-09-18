@@ -1,3 +1,12 @@
+# gcd_test_values = [
+#     [48, 18],                   # GCD = 6
+#     [56, 98],                   # GCD = 14
+#     [17, 5],                    # GCD = 1
+#     [100, 75],                  # GCD = 25
+#     [12345678987654321, 100]    # GCD = 1
+# ]
+from pydoc import plain
+
 alphabet_values = {
     "A": 0,
     "B": 1,
@@ -56,3 +65,37 @@ alphabet_freq_values = {
     "Z": 0.001
 }
 
+def readInPlaintext(filename):
+    file = open(filename, 'r')
+    plaintext_message = file.read()
+    print(plaintext_message)
+
+    return plaintext_message
+
+def calculateGCD(alpha, beta, history=[]):
+    if beta >= 1:
+        # print(f"{alpha} = {int(alpha/beta)}({beta}) + {alpha % beta}")
+        history.append(f"{alpha} = {int(alpha/beta)}({beta}) + {alpha % beta}")
+        return calculateGCD(beta, alpha % beta, history)
+    else:
+        # print(f"GCD: {alpha}")
+        return alpha
+
+def calculateMultiplicativeInverse(alpha, n):
+    if calculateGCD(alpha, n) == 1:
+        print("MultiplcativeInverse: Fix Later")
+    else:
+        print("Unable to calculate multiplicative inverse, 'ax' not congruent to 1.")
+        return
+
+def createCipherText(text, output_filename):
+    count = 0
+
+    with open(output_filename, "w") as f:
+        for letter in text:
+            f.write(letter)
+            count += 1
+
+            if count > 4:
+                count = 0
+                f.write(" ")

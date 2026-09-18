@@ -1,16 +1,15 @@
-# This is a sample Python script.
+from Affine import *
+from Header import *
 
-# Press Shift+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+def main():
+    affine = Affine(9, 2)
+
+    affine.plaintext = readInPlaintext('Test_Files/test_1.txt').upper().replace(" ", "")
+    affine.encrypt()
+    createCipherText(affine.ciphertext, 'Test_Files/test_1_ciphertext.txt')
+    affine.decrypt(1)
 
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
-
-
-# Press the green button in the gutter to run the script.
 if __name__ == '__main__':
-    print_hi('PyCharm')
+    main()
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
