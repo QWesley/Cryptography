@@ -43,15 +43,18 @@ class Affine:
         return self.b
 
     def encrypt(self):
-        for letter in self.plaintext:
-            temp_value = (alphabet_values[letter] * self.a) + self.b
-            temp_value = temp_value % 26
+        if calculateGCD(self.a, self.b) == 1:
+            for letter in self.plaintext:
+                temp_value = (alphabet_values[letter] * self.a) + self.b
+                temp_value = temp_value % 26
 
-            for key, value in alphabet_values.items():
-                if temp_value == value:
-                    self.ciphertext += key
+                for key, value in alphabet_values.items():
+                    if temp_value == value:
+                        self.ciphertext += key
 
-        print(self.ciphertext)
+            print(self.ciphertext)
+        else:
+            print("GCD NOT EQUAL TO ONE")
 
     # Attack Option: Integer value in range 0-3 that indicates which the
     # following attacks will be used to decrypt the AFFINE cipher:

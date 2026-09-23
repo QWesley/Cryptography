@@ -74,11 +74,11 @@ def readInPlaintext(filename):
 
 def calculateGCD(alpha, beta, history=[]):
     if beta >= 1:
-        # print(f"{alpha} = {int(alpha/beta)}({beta}) + {alpha % beta}")
+        print(f"{alpha} = {int(alpha/beta)}({beta}) + {alpha % beta}")
         history.append(f"{alpha} = {int(alpha/beta)}({beta}) + {alpha % beta}")
         return calculateGCD(beta, alpha % beta, history)
     else:
-        # print(f"GCD: {alpha}")
+        print(f"GCD: {alpha}")
         return alpha
 
 def calculateMultiplicativeInverse(alpha, n):
