@@ -1,9 +1,9 @@
 def calcGCD(a, b):
     if b >= 1:
-        print(f"{a} = {int(a / b)}({b}) + {a % b}")
+        # print(f"{a} = {int(a / b)}({b}) + {a % b}")
         return calcGCD(b, a % b)
     else:
-        print(f"GCD: {a}")
+        # print(f"GCD: {a}")
         return a
 
 def extendedGCD(a, n):
