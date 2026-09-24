@@ -5,7 +5,6 @@
 #     [100, 75],                  # GCD = 25
 #     [12345678987654321, 100]    # GCD = 1
 # ]
-from pydoc import plain
 
 alphabet_values = {
     "A": 0,
