@@ -1,4 +1,4 @@
-alphabet_values = {
+ALPHABET = {
     "A": 0,
     "B": 1,
     "C": 2,
@@ -27,7 +27,7 @@ alphabet_values = {
     "Z": 25
 }
 
-alphabet_freq_values = {
+ALPHABET_FREQ = {
     "A": 0.082,
     "B": 0.015,
     "C": 0.028,
@@ -56,6 +56,48 @@ alphabet_freq_values = {
     "Z": 0.001
 }
 
+def calcGCD(a, b):
+    if b >= 1:
+        # print(f"{a} = {int(a / b)}({b}) + {a % b}")
+        return calcGCD(b, a % b)
+    else:
+        # print(f"GCD: {a}")
+        return a
+
+def extendedGCD(a, n):
+    if a == 0:
+        return n, 0, 1
+
+    gcd, prev_x, prev_y = extendedGCD(n % a, a)
+    x = prev_y - (n // a) * prev_x
+    y = prev_x
+
+    return gcd, x, y
+
+def findModInverse(a, n):
+    print("finish Mod Inverse")
+
+def findPrimitiveRoot(a, n):
+    print("finish primitive root")
+
+def findSQRTs(a, n):
+    print("finish later")
+
+def findInverseMatrix(m, n):
+    print("finish later")
+
+def convertCFtoFraction(a, b):
+    print("finish convert cf to fraction")
+
+def convertFractiontoCF(a, b):
+    print("finish convert cf to fraction")
+
+def convertDECtoCF(a, b):
+    print("finish conversion")
+
+def convertSimpleSQRTtoCF(a, b):
+    print("finish later")
+
 def readInPlaintext(filename):
     file = open(filename, 'r')
     plaintext_message = file.read()
@@ -63,23 +105,7 @@ def readInPlaintext(filename):
 
     return plaintext_message
 
-def calculateGCD(alpha, beta, history=[]):
-    if beta >= 1:
-        print(f"{alpha} = {int(alpha/beta)}({beta}) + {alpha % beta}")
-        history.append(f"{alpha} = {int(alpha/beta)}({beta}) + {alpha % beta}")
-        return calculateGCD(beta, alpha % beta, history)
-    else:
-        print(f"GCD: {alpha}")
-        return alpha
-
-def calculateMultiplicativeInverse(alpha, n):
-    if calculateGCD(alpha, n) == 1:
-        print("MultiplcativeInverse: Fix Later")
-    else:
-        print("Unable to calculate multiplicative inverse, 'ax' not congruent to 1.")
-        return
-
-def createCipherText(text, output_filename):
+def createCiphertext(text, output_filename):
     count = 0
 
     with open(output_filename, "w") as f:

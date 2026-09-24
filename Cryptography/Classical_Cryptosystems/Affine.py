@@ -1,4 +1,4 @@
-from Basic_Number_Theory.Header import alphabet_values, calculateGCD
+from MyLibrary.Header import alphabet_values, calculateGCD
 
 
 class Affine:
