@@ -1,5 +1,9 @@
 import unittest
+
+from Classical_Cryptosystems.affine_cipher import Affine
 from MyLibrary import *
+from MyLibrary.cryptomath import printMessage
+
 
 class TestCipherProject(unittest.TestCase):
     def test_GCD_T1(self):
@@ -56,6 +60,22 @@ class TestCipherProject(unittest.TestCase):
         self.assertEqual(gcd, 1)
         self.assertEqual(x, -3)
         self.assertEqual(y, 4)
+
+    def test_Affine_T1(self):
+        # Books example
+        truth = "CVVWPM"
+
+        cipher = Affine(9, 2)
+
+        cipher.plaintext = readInPlaintext('Test_Files/test_3.txt')
+        # printMessage(cipher.plaintext)
+        cipher.encrypt()
+        # printMessage(cipher.ciphertext)
+
+        for i in range(len(truth)):
+            self.assertEqual(cipher.ciphertext[i], truth[i])
+
+
 
 if __name__ == '__main__':
     unittest.main()

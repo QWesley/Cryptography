@@ -99,11 +99,14 @@ def convertSimpleSQRTtoCF(a, b):
     print("finish later")
 
 def readInPlaintext(filename):
-    file = open(filename, 'r')
-    plaintext_message = file.read()
-    print(plaintext_message)
+    with open(filename, 'r') as file:
+        plaintext_message = file.read()
+    # print(plaintext_message)
 
     return plaintext_message
+
+def printMessage(message):
+    print(message)
 
 def createCiphertext(text, output_filename):
     count = 0

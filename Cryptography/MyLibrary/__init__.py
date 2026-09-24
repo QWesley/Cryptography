@@ -30,3 +30,5 @@ import sys
 
 from .cryptomath import calcGCD
 from .cryptomath import extendedGCD
+from .cryptomath import readInPlaintext
+from .cryptomath import createCiphertext
