@@ -1,5 +1,5 @@
 from MyLibrary import *
-from MyLibrary.cryptomath import ALPHABET
+from MyLibrary.cryptomath import ALPHABET, findModInverse
 
 """
 Definition:
@@ -36,20 +36,58 @@ class Affine:
     def printGCD(self):
         print(self.gcd)
 
-    # ALPHA FUNCTIONS
+    ###########################################################################
+    # Helpers for setting the text (either cipher or plain)
+    ###########################################################################
+    def setPlaintext(self, message):
+        self.plaintext = message
+
+    def setCiphertext(self, message):
+        self.ciphertext = message
+    ###########################################################################
+    # End set text helpers
+    ###########################################################################
+
+    ###########################################################################
+    # Setting the text (cipher/plain) for the affine cipher
+    ###########################################################################
+    def setText(self, message, type):
+        if type == 0:
+            setPlaintext(message)
+        else:
+            setCiphertext(message)
+    ###########################################################################
+    # End of setter for text
+    ###########################################################################
+
+    ###########################################################################
+    # Setter and getter for the alpha variable
+    ###########################################################################
     def setAlpha(self, value):
         self.a = value
 
     def getAlpha(self):
         return self.a
+    ###########################################################################
+    # End of setter and getter for alpha
+    ###########################################################################
 
-    # BETA FUNCTIONS
+    ###########################################################################
+    # Setter and getter for the beta variable
+    ###########################################################################
     def setBeta(self, value):
         self.b = value
 
     def getBeta(self):
         return self.b
 
+    ###########################################################################
+    # End of setter and getter for beta
+    ###########################################################################
+
+    ###########################################################################
+    # Encryption of affine
+    ###########################################################################
     def encrypt(self):
         if calcGCD(self.a, 26) == 1:
             for letter in self.plaintext:
@@ -64,30 +102,34 @@ class Affine:
         else:
             print("GCD NOT EQUAL TO ONE")
 
+    ###########################################################################
+    # End of Affine encryption
+    ###########################################################################
+
+    ###########################################################################
+    # Decryption of affine
+    ###########################################################################
     def decrypt(self):
-        # This is the brute force option
-        decrypted_text = ""
-        count = 0
+        decoded_message = []
 
-        for i in range(1, 25):
-            # if calculateGCD(self.a * i, 26) == 1:
-            if (self.a * i) % 26 == 1:
-                # print(i)
-                for letter in self.ciphertext:
-                    temp_value = i * (ALPHABET[letter] - self.b) % 26
+        gcd, x, y = extendedGCD(self.a, self.b)
+        self.setPlaintext("")
 
-                    for key, value in ALPHABET.items():
-                        if temp_value == value:
-                            # print(key)
-                            decrypted_text += key
-                            count += 1
+        if gcd == 1:
+            for i in self.ciphertext:
+                holder = ALPHABET[i]
+                a_inverse = findModInverse(self.a, 26)
 
-                            if count > 4:
-                                decrypted_text += " "
-                                count = 0
+                decoded_message.append((a_inverse * (holder - self.b)) % 26)
+        for i in decoded_message:
+            for key, value in ALPHABET.items():
+                if i == value:
+                    self.plaintext += key
 
-                print(decrypted_text)
-            decrypted_text = ""
+        print(self.plaintext)
+    ###########################################################################
+    # End of Affine decryption
+    ###########################################################################
 
     # Attack Option: Integer value in range 0-3 that indicates which the
     # following attacks will be used to decrypt the AFFINE cipher:
@@ -99,5 +141,5 @@ class Affine:
     # this ordering
     #     (letter)(letter)(letter)(letter)(letter)(space)(restart sequence)
     #     WELCO METOC RYPTO GRAPHY
-    def attackCipher(self, text, option):
+    def attackCipher(self):
         print("start attack")

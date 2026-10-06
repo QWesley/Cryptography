@@ -10,8 +10,9 @@ def main():
     printMessage(cipher.plaintext)
     cipher.encrypt()
     printMessage(cipher.ciphertext)
-    a_inverse = findModInverse(2, 26)
+    a_inverse = findModInverse(9, 26)
     print(f"A Inverse: {a_inverse}")
+    cipher.decode()
     # cipher.decrypt(1)
 
     # m = 7
