@@ -58,7 +58,7 @@ ALPHABET_FREQ = {
 
 def calcGCD(a, b):
     if b >= 1:
-        # print(f"{a} = {int(a / b)}({b}) + {a % b}")
+        print(f"{a} = {int(a // b)}({b}) + {a % b}")
         return calcGCD(b, a % b)
     else:
         # print(f"GCD: {a}")
@@ -69,13 +69,22 @@ def extendedGCD(a, n):
         return n, 0, 1
 
     gcd, prev_x, prev_y = extendedGCD(n % a, a)
+
     x = prev_y - (n // a) * prev_x
     y = prev_x
 
     return gcd, x, y
 
 def findModInverse(a, n):
-    print("finish Mod Inverse")
+    a = a % n
+
+    gcd, x, y = extendedGCD(a, n)
+
+    if gcd != 1:
+        print("ERROR: GCD(A, B) HAS NO INVERSE.")
+        return -1
+
+    return x % n
 
 def findPrimitiveRoot(a, n):
     print("finish primitive root")
