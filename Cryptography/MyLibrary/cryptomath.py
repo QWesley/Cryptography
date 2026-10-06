@@ -108,6 +108,31 @@ def readInPlaintext(filename):
 def printMessage(message):
     print(message)
 
+def sanitizeMessage(message):
+    sanitized_message = "".join(t for t in message if t.isalpha())
+    return sanitized_message.replace(" ", "").strip().lower()
+
+def  calculateFrequency(message):
+    count_frequency = []
+    disregard = []
+    message_copy_1 = sanitizeMessage(message)
+    message_copy_2 = sanitizeMessage(message)
+
+    # Quick Error Checking
+    # print(message_copy_2)
+    # print(message_copy_1)
+
+    for ch in message_copy_1:
+        if ch not in disregard:
+            disregard.append(ch)
+            count_frequency.append(message_copy_2.count(ch))
+
+    if len(count_frequency) > 26:
+        print("ERROR: SIZE SHOULD NOT EXCEED ENGLISH ALPHABET SIZE")
+
+    for ch, count in zip(disregard, count_frequency):
+        print(f"{ch} | {count}: {count / len(message_copy_2)}")
+
 def createCiphertext(text, output_filename):
     count = 0
 
