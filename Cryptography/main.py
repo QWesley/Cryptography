@@ -1,69 +1,73 @@
-from pydoc import plain
-
 from Classical_Cryptosystems.affine_cipher import *
 from MyLibrary.cryptomath import printMessage, calculateFrequency, findModInverse, sanitizeMessage
 
-
 def main():
-    print("#" * 50)
-    print(" " * 14 + "Welcome to Cryptography")
-    print("#" * 50)
-    print("Author: Wesley Quigley\n"
-          "Language: Python 3.--")
-    print("#" * 50)
-    print("Choose from the following options: ")
-    print("\t1. Affine Cipher")
-    print("\t2. Vigenere Cipher")
-    print("\t3. Linear Feedback Shift Register")
-    print("\t4. Block Cipher")
-    print("\t0. Exit")
-    print("#" * 50)
-    user_input = input("Enter Input: ")
-    user_input = int(user_input)
+    while True:
+        print("#" * 50)
+        print(" " * 14 + "Welcome to Cryptography")
+        print("#" * 50)
+        print("Author: Wesley Quigley\n"
+              "Language: Python 3.12")
+        print("#" * 50)
+        print("Description: \n\t"
+              "The purposes of this program is to provide familiarity of classical \n"
+              "\tciphers used in cryptography.")
+        print("#" * 50)
+        print("Choose from the following options: ")
+        print("\t1. Affine Cipher")
+        print("\t2. Vigenere Cipher")
+        print("\t3. Linear Feedback Shift Register")
+        print("\t4. Block Cipher")
+        print("\t0. Exit")
+        print("#" * 50)
+        user_input = input("Enter Input: ")
+        user_input = int(user_input)
 
-    match user_input:
-        case 0:
-            exit(0)
-        case 1:
-            print("#" * 50)
-            print(" " * 17 + "AFFINE CIPHER")
-            print("#" * 50)
-            print("Available Options: \n\t"
-                  "1. Encrypt\n\t"
-                  "2. Decrypt\n\t"
-                  "3. Attack\n")
-            print("#" * 50)
+        match user_input:
+            case 0:
+                exit(0)
+            case 1:
+                while True:
+                    print("#" * 50)
+                    print(" " * 17 + "\033[31mAFFINE CIPHER\033[0m")
+                    print("#" * 50)
+                    print("Available Options: \n\t"
+                          "1. Encrypt\n\t"
+                          "2. Decrypt\n\t"
+                          "3. Attack\n\t"
+                          "0. Exit")
+                    print("#" * 50)
 
-            user_input = input("Enter Input: ")
+                    user_input = input("Enter Input: ")
 
-            match int(user_input):
-                case 0:
-                    exit(0)
-                case 1:
-                    user_alpha = input("ENTER ALPHA VALUE: ")
-                    user_beta = input("ENTER BETA VALUE: ")
-                    user_text = input("ENTER DATA FILE: ")
+                    match int(user_input):
+                        case 0:
+                            break
+                        case 1:
+                            user_alpha = input("ENTER ALPHA VALUE: ")
+                            user_beta = input("ENTER BETA VALUE: ")
+                            user_text = input("ENTER DATA FILE: ")
 
-                    # Initialize the affine cipher with alpha and beta
-                    cipher = Affine(int(user_alpha), int(user_beta))
+                            # Initialize the affine cipher with alpha and beta
+                            cipher = Affine(int(user_alpha), int(user_beta))
 
-                    # Read in the data and sanitize the message for encryption
-                    plaintext_message = readInPlaintext(user_text)
-                    plaintext_message = sanitizeMessage(plaintext_message)
+                            # Read in the data and sanitize the message for encryption
+                            plaintext_message = readInPlaintext(user_text)
+                            plaintext_message = sanitizeMessage(plaintext_message)
 
-                    # Set the plaintext message
-                    cipher.setText(plaintext_message, 0)
+                            # Set the plaintext message
+                            cipher.setText(plaintext_message, 0)
 
-                    # Encrypt the message
-                    cipher.encrypt()
+                            # Encrypt the message
+                            cipher.encrypt()
 
-                    printMessage(cipher.plaintext)
-                    printMessage(cipher.ciphertext)
+                            printMessage(cipher.plaintext)
+                            printMessage(cipher.ciphertext)
 
-                case 2:
-                    user_alpha = input("ENTER ALPHA VALUE: ")
-                    user_beta = input("ENTER BETA VALUE: ")
-                    user_text = input("ENTER DATA FILE: ")
+                        case 2:
+                            user_alpha = input("ENTER ALPHA VALUE: ")
+                            user_beta = input("ENTER BETA VALUE: ")
+                            user_text = input("ENTER DATA FILE: ")
 
             # cipher = Affine(9, 2)
             # cipher.attackCipher()
