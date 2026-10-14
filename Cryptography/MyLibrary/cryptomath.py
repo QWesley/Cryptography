@@ -58,7 +58,7 @@ ALPHABET_FREQ = {
 
 def calcGCD(a, b):
     if b >= 1:
-        print(f"{a} = {int(a // b)}({b}) + {a % b}")
+        # print(f"{a} = {int(a // b)}({b}) + {a % b}")
         return calcGCD(b, a % b)
     else:
         # print(f"GCD: {a}")
@@ -119,7 +119,7 @@ def printMessage(message):
 
 def sanitizeMessage(message):
     sanitized_message = "".join(t for t in message if t.isalpha())
-    return sanitized_message.replace(" ", "").strip().lower()
+    return sanitized_message.replace(" ", "").strip().upper()
 
 def  calculateFrequency(message):
     count_frequency = []

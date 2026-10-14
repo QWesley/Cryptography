@@ -1,3 +1,6 @@
+from fontTools.misc.eexec import encrypt
+from sympy import print_tree
+
 from MyLibrary import *
 from MyLibrary.cryptomath import ALPHABET, findModInverse
 
@@ -11,12 +14,7 @@ Decryption: d_k(y) = x congruent to (a^-1 * (y - b)) (mod 26)
 with the key: k = (a, b), which has the restriction: gcd(a, 26) = 1
 """
 class Affine:
-    # The BETA value is not really needed for this initialization.
-    # The only reason it will be included as an option will be for
-    # later implementation to create an overall cipher class that
-    # will be the main class structure with the specific ciphers
-    # inheriting
-    def __init__(self, alpha, beta):
+    def __init__(self, alpha=0, beta=0):
         # User defined values
         self.a = alpha
         self.b = beta
@@ -179,22 +177,27 @@ class Affine:
 
                 return 0
             case 1:
-                plaintext_list = []
-                ciphertext_list = []
+                plaintext_list = ""
+                ciphertext_list = ""
+                known_pairs = []
 
                 print("Input the known plaintext followed by the corresponding ciphertext: \n\t"
-                      "- When you are finished, input end during the input of the plaintext")
+                      "- When you are finished, input '0' during the input of the plaintext\n\t"
+                      "- Input is not case-sensitive\n")
 
                 while True:
-                    known_plaintext = input("Enter Plaintext Character: \n\t- Input is not case-sensitive\n")
+                    known_plaintext = input("Enter Plaintext Character: ")
 
                     if known_plaintext == '0':
                         break
 
-                    known_ciphertext = input("Enter Ciphertext Character: \n\t- Input is not case-sensitive\n")
+                    known_ciphertext = input("Enter Ciphertext Character: ")
 
-                    plaintext_list.append(known_plaintext.lower())
-                    ciphertext_list.append(known_ciphertext.lower())
+                    known_pairs.append([ALPHABET[known_plaintext.upper()], ALPHABET[known_ciphertext.upper()]])
+
+                ## ##
+                ## Now we can just decrypt with the know pair values
+                ## ##
 
                 return 0
             case 2:
@@ -207,14 +210,37 @@ class Affine:
                 choose their own chosen plaintext.
                 """
 
-                chosen_plaintext = input(
-                    "Choose two letters you would like as your plaintext: \n\t- If you would like to use the textbook options, type '0'\n"
-                    "\t-Enter your input in the following format 'letter, letter', not case sensitive\n")
+                # chosen_plaintext = input(
+                print(
+                    "Choose two letters you would like as your plaintext: \n\t"
+                    "- If you would like to use the textbook options, type '0'\n\t"
+                    "-Not case sensitive\n"
+                )
+                chosen_plaintext = []
 
-                print(chosen_plaintext)
+                while True:
+                    user_plaintext = input()
 
-                if chosen_plaintext == '0':
-                    print("Using recommendations: A and B")
+                    if user_plaintext == '0':
+                        break
+
+                    chosen_plaintext.append(user_plaintext.upper())
+
+                if len(chosen_plaintext) < 1:
+                    chosen_plaintext.append("A")
+                    chosen_plaintext.append("B")
+
+                self.plaintext = chosen_plaintext
+                self.encrypt()
+
+                known_pairs = []
+
+                for i in range(len(self.plaintext)):
+                    known_pairs.append([ALPHABET[self.plaintext[i].upper()], ALPHABET[self.ciphertext[i].upper()]])
+
+                ## ##
+                ## Now we can just decrypt with the know pair values
+                ## ##
 
                 return 0
             case 3:
@@ -235,6 +261,11 @@ class Affine:
 
                 if chosen_ciphertext == '0':
                     print("Using recommendations: A and B")
+
+                ## ##
+                ## Now we can just decrypt with the know pair values
+                ## ##
+
                 return 0
             case _:
                 return 0
