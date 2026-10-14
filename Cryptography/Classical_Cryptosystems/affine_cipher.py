@@ -51,11 +51,11 @@ class Affine:
     ###########################################################################
     # Setting the text (cipher/plain) for the affine cipher
     ###########################################################################
-    def setText(self, message, type):
-        if type == 0:
-            setPlaintext(message)
+    def setText(self, message, cipher_type):
+        if cipher_type == 0:
+            self.setPlaintext(message)
         else:
-            setCiphertext(message)
+            self.setCiphertext(message)
     ###########################################################################
     # End of setter for text
     ###########################################################################
@@ -101,7 +101,6 @@ class Affine:
             # print(self.ciphertext)
         else:
             print("GCD NOT EQUAL TO ONE")
-
     ###########################################################################
     # End of Affine encryption
     ###########################################################################
@@ -121,25 +120,121 @@ class Affine:
                 a_inverse = findModInverse(self.a, 26)
 
                 decoded_message.append((a_inverse * (holder - self.b)) % 26)
-        for i in decoded_message:
-            for key, value in ALPHABET.items():
-                if i == value:
-                    self.plaintext += key
 
-        print(self.plaintext)
+            for i in decoded_message:
+                for key, value in ALPHABET.items():
+                    if i == value:
+                        self.plaintext += key
+
+            print(self.plaintext)
+        else:
+            print("ERROR: GCD != 1")
     ###########################################################################
     # End of Affine decryption
     ###########################################################################
-
-    # Attack Option: Integer value in range 0-3 that indicates which the
-    # following attacks will be used to decrypt the AFFINE cipher:
-    #     0: CIPHERTEXT ONLY
-    #     1: KNOWN PLAINTEXT
-    #     2: CHOSEN PLAINTEXT
-    #     3: CHOSEN CIPHERTEXT
-    # The return value should be the whole message in string format in
-    # this ordering
-    #     (letter)(letter)(letter)(letter)(letter)(space)(restart sequence)
-    #     WELCO METOC RYPTO GRAPHY
+    """
+        The attack method will let the user identify how to attack the cipher with 
+        the following options:
+            1. CIPHERTEXT ONLY - TYPE: 0
+                - Eve has only a copy of the ciphertext.
+            2. KNOWN PLAINTEXT - TYPE: 1
+                - Eve has a copy of the ciphertext and the correct corresponding 
+                  plaintext.
+            3. CHOSEN PLAINTEXT - TYPE: 2
+                - Eve gains temporary access to the encryption machine. She cannot 
+                  open it to find the key; however, she can encrypt a large number 
+                  of suitably chosen plaintexts and try to use the resulting ciphertexts 
+                  to deduce the key.
+            4. CHOSEN CIPHERTEXT - TYPE: 3
+                - Eve obtains temporary access to the decryption machine, uses it to 
+                  decrypt several strings of symbols, and tries to use the results to 
+                  deduce the key
+                  
+        The return value should be the whole message in string format in
+        this ordering
+            (letter)(letter)(letter)(letter)(letter)(space)(restart sequence)
+            WELCO METOC RYPTO GRAPHY
+        """
     def attackCipher(self):
-        print("start attack")
+        # Prompt the user for which attack type they would like to use
+        attk_type = input(
+            "Input which attack method to be used: \n\t"
+            "0 - CIPHERTEXT ONLY\n\t"
+            "1 - KNOWN PLAINTEXT\n\t"
+            "2 - CHOSEN PLAINTEXT\n\t"
+            "3 - CHOSEN CIPHERTEXT\n"
+        )
+        
+        # Type cast string to int for the input value from user.
+        attk_type = int(attk_type)
+        
+        match attk_type:
+            # Default will be running a ciphertext only attack
+            case 0:
+                """
+                There are two different ways to approach this method:
+                    1. brute force (12 * 26 = 312 different options)
+                    2. using the extended euclidean algorithm
+                """
+
+                return 0
+            case 1:
+                plaintext_list = []
+                ciphertext_list = []
+
+                print("Input the known plaintext followed by the corresponding ciphertext: \n\t"
+                      "- When you are finished, input end during the input of the plaintext")
+
+                while True:
+                    known_plaintext = input("Enter Plaintext Character: \n\t- Input is not case-sensitive\n")
+
+                    if known_plaintext == '0':
+                        break
+
+                    known_ciphertext = input("Enter Ciphertext Character: \n\t- Input is not case-sensitive\n")
+
+                    plaintext_list.append(known_plaintext.lower())
+                    ciphertext_list.append(known_ciphertext.lower())
+
+                return 0
+            case 2:
+                """
+                Recommended from the textbook, we will choose the letters 'A' and 'B' as 
+                the chosen plaintext.
+
+                For the purposes of this function, there will be a prompt that asks the user 
+                if they would like to use the book recommendation, or if they would like to 
+                choose their own chosen plaintext.
+                """
+
+                chosen_plaintext = input(
+                    "Choose two letters you would like as your plaintext: \n\t- If you would like to use the textbook options, type '0'\n"
+                    "\t-Enter your input in the following format 'letter, letter', not case sensitive\n")
+
+                print(chosen_plaintext)
+
+                if chosen_plaintext == '0':
+                    print("Using recommendations: A and B")
+
+                return 0
+            case 3:
+                """
+                Recommended from the textbook, we will choose the letters 'A' and 'B' as 
+                the chosen ciphertext. 
+                
+                For the purposes of this function, there will be a prompt that asks the user 
+                if they would like to use the book recommendation, or if they would like to 
+                choose their own chosen ciphertext.
+                """
+
+                chosen_ciphertext = input(
+                    "Choose two letters you would like as your ciphertext: \n\t- If you would like to use the textbook options, type '0'\n"
+                    "\t-Enter your input in the following format 'letter, letter', not case sensitive\n")
+
+                print(chosen_ciphertext)
+
+                if chosen_ciphertext == '0':
+                    print("Using recommendations: A and B")
+                return 0
+            case _:
+                return 0
