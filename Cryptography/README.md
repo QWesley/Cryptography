@@ -45,6 +45,9 @@ No extra packages are needed. File names you type, such as `Test_Files/test_1_pl
 0. Exit
 ```
 
+**Note**
+This project was tested and validated with two plaintext text file, test_1_plaintext.txt and test_2_plaintext.txt, so there could be issues when running the project on more complex data, or longer messages. 
+
 ---
 
 ## 2. Project layout
