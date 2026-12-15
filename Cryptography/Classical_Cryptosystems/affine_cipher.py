@@ -1,9 +1,3 @@
-from fontTools.misc.eexec import encrypt
-from sympy import print_tree
-
-from MyLibrary import *
-from MyLibrary.cryptomath import ALPHABET, findModInverse
-
 """
 Definition:
 Let x, y, a, b in Z_26
@@ -13,6 +7,11 @@ Decryption: d_k(y) = x congruent to (a^-1 * (y - b)) (mod 26)
 
 with the key: k = (a, b), which has the restriction: gcd(a, 26) = 1
 """
+
+from MyLibrary.cryptomath import findModInverse, ALPHABET, calculateFrequency, ALPHABET_FREQ, calcGCD
+
+VALID_A = [a for a in range(1, 26) if calcGCD(a, 26) == 1]
+
 class Affine:
     def __init__(self, alpha=0, beta=0):
         # User defined values
@@ -78,27 +77,100 @@ class Affine:
 
     def getBeta(self):
         return self.b
-
     ###########################################################################
     # End of setter and getter for beta
+    ###########################################################################
+
+    ###########################################################################
+    # Helpers for attacking affine cipher
+    ###########################################################################
+    def decryptWith(self, a, b, text):
+        # Only exists if gcd == 1, finding the modular multiplicative inverse
+        inv = findModInverse(a, 26)
+
+        # Build reverse lookup table
+        num_to_letter = {}
+        for letter, number in ALPHABET.items():
+            num_to_letter[number] = letter
+
+        # Decrypt one character at a time
+        decrypted_chars = []
+        for c in text:
+            y = ALPHABET[c]
+            x = (inv * (y - b)) % 26
+            decrypted_chars.append(num_to_letter[x])
+
+        # Return the list of characters back into a single string
+        return "".join(decrypted_chars)
+
+    def solveKey(self, pairs):
+        # Brute force for affine cipher
+        valid_keys = []
+
+        # Try every allowed multipler. VALID_A should hold only values of a that are
+        # coprime with 26
+        for a in VALID_A:
+            # Try every possible shift from 0 to 25
+            for b in range(26):
+                # Assume this pair works until a pair proves it does not
+                key_works = True
+
+                for p, c in pairs:
+                    # Encrypt the plaintext number with this candidate key and compare
+                    # to known ciphertext number
+                    if (a * p * b) % 26 != c:
+                        key_works = False
+                        break
+
+                # Keep the valid pairs
+                if key_works:
+                    valid_keys.append((a, b))
+
+        return valid_keys
+
+    def applyKey(self, candidates):
+        # Catch for if nothing is in candidiates
+        if len(candidates) == 0:
+            print("No valid key matches those pairs.")
+            return
+
+        for candidate in candidates:
+            a = candidate[0]
+            b = candidate[1]
+            print("Candidate key: a = " + str(a) + ", b = " + str(b))
+
+        # First candidate
+        self.a, self.b = candidates[0]
+
+        # Get the inverse of a mod 26, needed for decryption
+        self.a_inverse = findModInverse(self.a, 26)
+
+        print(f"Using a = {self.a}, b = {self.b}, a^-1 = {self.a_inverse}")
+
+        # Decrypt if the ciphertext has been loaded
+        if self.ciphertext:
+            self.decrypt()
+    ###########################################################################
+    # End of helpers
     ###########################################################################
 
     ###########################################################################
     # Encryption of affine
     ###########################################################################
     def encrypt(self):
-        if calcGCD(self.a, 26) == 1:
-            for letter in self.plaintext:
-                temp_value = (ALPHABET[letter] * self.a) + self.b
-                temp_value = temp_value % 26
-
-                for key, value in ALPHABET.items():
-                    if temp_value == value:
-                        self.ciphertext += key
-
-            # print(self.ciphertext)
-        else:
+        # Key is only valid under this condition
+        if calcGCD(self.a, 26) != 1:
             print("GCD NOT EQUAL TO ONE")
+            return
+
+        self.ciphertext = ""
+
+        # Reverse look up table, much easier than previously coded to use in one line
+        num_to_letter = {v: k for k, v in ALPHABET.items()}
+
+        # Put everything into the ciphertext in the right ordering
+        for letter in self.plaintext:
+            self.ciphertext += num_to_letter[(ALPHABET[letter] * self.a + self.b) % 26]
     ###########################################################################
     # End of Affine encryption
     ###########################################################################
@@ -107,26 +179,26 @@ class Affine:
     # Decryption of affine
     ###########################################################################
     def decrypt(self):
-        decoded_message = []
-
-        gcd, x, y = extendedGCD(self.a, self.b)
-        self.setPlaintext("")
-
-        if gcd == 1:
-            for i in self.ciphertext:
-                holder = ALPHABET[i]
-                a_inverse = findModInverse(self.a, 26)
-
-                decoded_message.append((a_inverse * (holder - self.b)) % 26)
-
-            for i in decoded_message:
-                for key, value in ALPHABET.items():
-                    if i == value:
-                        self.plaintext += key
-
-            print(self.plaintext)
-        else:
+        # Valid under this condition
+        if calcGCD(self.a, 26) != 1:
             print("ERROR: GCD != 1")
+            return
+
+        # Calulate the invsere of a
+        self.a_inverse = findModInverse(self.a, 26)
+
+        # Same reverse lookup table
+        num_to_letter = {v: k for k, v in ALPHABET.items()}
+
+        decrypted_chars = []
+        for c in self.ciphertext:
+            y = ALPHABET[c]
+            x = (self.a_inverse * (y - self.b)) % 26
+
+            decrypted_chars.append(num_to_letter[x])
+
+        # Output the decrypted message
+        print(self.plaintext)
     ###########################################################################
     # End of Affine decryption
     ###########################################################################
@@ -174,98 +246,148 @@ class Affine:
                     1. brute force (12 * 26 = 312 different options)
                     2. using the extended euclidean algorithm
                 """
+                ranked = []
+                for a in VALID_A:
+                    for b in range(26):
+                        # Decrypt with this candidate key and count letter frequencies
+                        guess = self.decryptWith(a, b, self.ciphertext)
+                        freq = calculateFrequency(guess, verbose=False)
+
+                        # Chi-squared score: how far the guess's letter frequencies
+                        # are from normal English. Lower score = more English-like.
+                        score = 0
+                        for ch, exp in ALPHABET_FREQ.items():
+                            observed = freq.get(ch, 0)  # 0 if the letter never appears
+                            score += (observed - exp) ** 2 / exp
+
+                        ranked.append((score, a, b, guess))
+
+                # Tuples sort by their first element, so the lowest score ends up first
+                ranked.sort()
+
+                print("Top 5 candidates:")
+
+                # ranked[:5] is a slice: just the first five entries.
+                # Each tuple is unpacked into four named variables.
+                for score, a, b, guess in ranked[:5]:
+                    # In the f-string, :2d pads an int to width 2,
+                    # :.3f shows 3 decimals, and guess[:60] is the first 60 characters
+                    print(f"a={a:2d}, b={b:2d}, score={score:.3f}: {guess[:60]}")
+
+                # Take the best (lowest-score) candidate and make it the active key.
+                # Index 0 is the score, which we don't need.
+                best = ranked[0]
+                self.a = best[1]
+                self.b = best[2]
+                best_guess = best[3]
+
+                self.a_inverse = findModInverse(self.a, 26)
+                self.plaintext = best_guess
 
                 return 0
             case 1:
-                plaintext_list = ""
-                ciphertext_list = ""
                 known_pairs = []
-
-                print("Input the known plaintext followed by the corresponding ciphertext: \n\t"
-                      "- When you are finished, input '0' during the input of the plaintext\n\t"
-                      "- Input is not case-sensitive\n")
+                print("Enter known plaintext/ciphertext letters. Enter '0' as plaintext to finish.")
 
                 while True:
-                    known_plaintext = input("Enter Plaintext Character: ")
+                    p = input("Enter Plaintext Character: ")
 
-                    if known_plaintext == '0':
+                    if p == '0':
                         break
 
-                    known_ciphertext = input("Enter Ciphertext Character: ")
+                    c = input("Enter Ciphertext Character: ")
+                    known_pairs.append((ALPHABET[p.upper()], ALPHABET[c.upper()]))
 
-                    known_pairs.append([ALPHABET[known_plaintext.upper()], ALPHABET[known_ciphertext.upper()]])
-
-                ## ##
-                ## Now we can just decrypt with the know pair values
-                ## ##
+                self.applyKey(self.solveKey(known_pairs))
 
                 return 0
             case 2:
-                """
-                Recommended from the textbook, we will choose the letters 'A' and 'B' as 
-                the chosen plaintext.
+                if calcGCD(self.a, 26) != 1:
+                    print("ERROR: set the secret key (a, b) before a chosen text attack.")
+                    return 0
 
-                For the purposes of this function, there will be a prompt that asks the user 
-                if they would like to use the book recommendation, or if they would like to 
-                choose their own chosen plaintext.
-                """
+                # Read input, uppercase it, and split on whitespace into a list
+                choice = input("Type '0' to use A and B, or enter two letters (e.g. 'C D'): ")
+                choice = choice.upper()
+                choice = choice.split()
 
-                # chosen_plaintext = input(
-                print(
-                    "Choose two letters you would like as your plaintext: \n\t"
-                    "- If you would like to use the textbook options, type '0'\n\t"
-                    "-Not case sensitive\n"
-                )
-                chosen_plaintext = []
+                # Fall back to A and B unless we got exactly two valid letters
+                use_default = False
 
-                while True:
-                    user_plaintext = input()
+                if len(choice) != 2:
+                    use_default = True
+                else:
+                    for c in choice:
+                        if c not in ALPHABET:
+                            use_default = True
 
-                    if user_plaintext == '0':
-                        break
+                if use_default:
+                    chosen = ["A", "B"]
+                else:
+                    chosen = choice
 
-                    chosen_plaintext.append(user_plaintext.upper())
+                # Eve submits the plaintext to the encryption machine
+                # Save the object's current text so we can restore it afterward
+                saved_plain = self.plaintext
+                saved_cipher = self.ciphertext
 
-                if len(chosen_plaintext) < 1:
-                    chosen_plaintext.append("A")
-                    chosen_plaintext.append("B")
-
-                self.plaintext = chosen_plaintext
+                self.setPlaintext("".join(chosen))
                 self.encrypt()
 
+                # Pair up each plaintext letter with its ciphertext letter (by position)
+                # and convert both to numbers
                 known_pairs = []
-
                 for i in range(len(self.plaintext)):
-                    known_pairs.append([ALPHABET[self.plaintext[i].upper()], ALPHABET[self.ciphertext[i].upper()]])
+                    p = self.plaintext[i]
+                    c = self.ciphertext[i]
+                    known_pairs.append((ALPHABET[p], ALPHABET[c]))
 
-                ## ##
-                ## Now we can just decrypt with the know pair values
-                ## ##
+                # Put the original text back
+                self.plaintext = saved_plain
+                self.ciphertext = saved_cipher
 
+                self.applyKey(self.solveKey(known_pairs))
                 return 0
             case 3:
-                """
-                Recommended from the textbook, we will choose the letters 'A' and 'B' as 
-                the chosen ciphertext. 
-                
-                For the purposes of this function, there will be a prompt that asks the user 
-                if they would like to use the book recommendation, or if they would like to 
-                choose their own chosen ciphertext.
-                """
+                if calcGCD(self.a, 26) != 1:
+                    print("ERROR: set the secret key (a, b) before a chosen text attack.")
+                    return 0
 
-                chosen_ciphertext = input(
-                    "Choose two letters you would like as your ciphertext: \n\t- If you would like to use the textbook options, type '0'\n"
-                    "\t-Enter your input in the following format 'letter, letter', not case sensitive\n")
+                # Same input handling as case 2
+                choice = input("Type '0' to use A and B, or enter two letters (e.g. 'C D'): ")
+                choice = choice.upper()
+                choice = choice.split()
 
-                print(chosen_ciphertext)
+                use_default = False
+                if len(choice) != 2:
+                    use_default = True
+                else:
+                    for c in choice:
+                        if c not in ALPHABET:
+                            use_default = True
 
-                if chosen_ciphertext == '0':
-                    print("Using recommendations: A and B")
+                if use_default:
+                    chosen = ["A", "B"]
+                else:
+                    chosen = choice
 
-                ## ##
-                ## Now we can just decrypt with the know pair values
-                ## ##
+                # Eve submits the ciphertext to the decryption machine (this object holds the secret key)
+                saved_plain = self.plaintext
+                saved_cipher = self.ciphertext
 
+                self.setCiphertext("".join(chosen))
+                self.decrypt()  # sets self.plaintext
+
+                known_pairs = []
+                for i in range(len(self.plaintext)):
+                    p = self.plaintext[i]
+                    c = self.ciphertext[i]
+                    known_pairs.append((ALPHABET[p], ALPHABET[c]))
+
+                self.plaintext = saved_plain
+                self.ciphertext = saved_cipher
+
+                self.applyKey(self.solveKey(known_pairs))
                 return 0
             case _:
                 return 0

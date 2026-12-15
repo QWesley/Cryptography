@@ -9,26 +9,24 @@ Functions:
     1. calcGCD
     2. extendedGCD
     3. findModInverse
-    4. findPrimitiveRoot
+    4. isPrimitiveRoot / findPrimitiveRoot
     5. findSQRTs
     6. findInverseMatrix
-    7. convertCFtoFraction
-    8. convertFractiontoCF
-    9. convertDECtoCF
-    10. convertSimpleSQRTtoCF
-    11. readInPlaintext
-    12. createCiphertext
-    13.
-    14.
-    15.
-    16.
-    ...
+    7. readInPlaintext
+    8. printMessage
+    9. sanitizeMessage
+    10. calculateFrequency
+    11. createCiphertext
+    12. is_prime (Fermat, Miller-Rabin and Solovay-Strassen tests)
+    13. random_prime
+    (convertCFtoFraction, convertFractiontoCF, convertDECtoCF and
+     convertSimpleSQRTtoCF are still stubs)
 """
 
-import logging
-import sys
-
-from .cryptomath import calcGCD
-from .cryptomath import extendedGCD
-from .cryptomath import readInPlaintext
-from .cryptomath import createCiphertext
+from .cryptomath import (
+    ALPHABET, ALPHABET_FREQ,
+    calcGCD, extendedGCD, findModInverse,
+    isPrimitiveRoot, findPrimitiveRoot, findSQRTs, findInverseMatrix,
+    readInPlaintext, printMessage, sanitizeMessage, calculateFrequency,
+    createCiphertext, is_prime, random_prime,
+)
